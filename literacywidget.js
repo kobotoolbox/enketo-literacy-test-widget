@@ -288,10 +288,17 @@ class LiteracyWidget extends Widget {
         };
     }
 
-    get props() {
-        const props = this._props;
-        const i = this.element.querySelector( 'input[type="text"], input[type="checkbox"]' );
+    // Runs once in the constructor, so required/relevant are read before `_init` moves them to the hidden input.
+    _getProps() {
+        const props = super._getProps();
+        const i = this.element.querySelector( 'input[type="checkbox"]' );
         const words = this.element.querySelectorAll( '.option-wrapper label' );
+
+        // No checkboxes means an unsupported question type (e.g. select_one).
+        // Skip reading them; `_init` logs an error and stops.
+        if ( !i ) {
+            return props;
+        }
 
         props.flashTime = !isNaN( this.element.dataset.flash ) ? Number( this.element.dataset.flash ) : 60;
 
